@@ -5,9 +5,9 @@
 
 
 ## 핵심요소
-1. 답변을 위해 필요한 컨텍스트(설명, 문맥) 제공<br>
-2. 원하는 결과 추출을 위한 프롬프트(질문) 작성<br>
-3. 결과물의 형식 지정<br>
+1. 답변을 위해 필요한 컨텍스트(설명, 문맥) 제공
+2. 원하는 결과 추출을 위한 프롬프트(질문) 작성
+3. 결과물의 형식 지정
 
 
 ## 과정
@@ -23,14 +23,14 @@
 ; 실제 제품에 적용하면서 지속적인 모니터링과 개선이 병행되어야 한다.
 	
 ## 프레임워크(형식)
-Role(역할)
-Audience(대상)
-Knowledge/Information(지식/정보)
-Task/Goal(작업/목표)
-Policy/Rule, Style, Constraint(정책/규칙,스타일,제약사항)
-Format/Structure(형식/구조)
-Examples(예시)
-이 포함됨
+Role(역할)<br>
+Audience(대상)<br>
+Knowledge/Information(지식/정보)<br>
+Task/Goal(작업/목표)<br>
+Policy/Rule, Style, Constraint(정책/규칙,스타일,제약사항)<br>
+Format/Structure(형식/구조)<br>
+Examples(예시)<br>
+가 포함됨
 
 ### 1. 역할 정의
 AI의 페르소나 또는 역할을 정의합니다.
