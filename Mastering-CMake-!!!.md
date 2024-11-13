@@ -5,7 +5,7 @@
 # 마스터링 CMake
 
 * [왜 CMake 인가 ?](https://github.com/neolord0/wikis/wiki/%EC%99%9C-CMake%EC%9D%B8%EA%B0%80%3F)
-* 시작하기
+* [시작하기]
 * CMakeLists 파일 작성하기
 * CMake 캐시
 * 핵심 개념
