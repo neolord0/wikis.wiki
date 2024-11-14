@@ -7,7 +7,7 @@
 * [왜 CMake 인가 ?](https://github.com/neolord0/wikis/wiki/%EC%99%9C-CMake%EC%9D%B8%EA%B0%80%3F)
 * [시작하기](https://github.com/neolord0/wikis/wiki/%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
 * [CMakeLists 파일 작성하기](https://github.com/neolord0/wikis/wiki/CMakeLists-%ED%8C%8C%EC%9D%BC-%EC%9E%91%EC%84%B1)
-* CMake 캐시
+* [CMake 캐시](https://github.com/neolord0/wikis/wiki/CMake-%EC%BA%90%EC%8B%9C)
 * 핵심 개념
 * 정책
 * 모듈
