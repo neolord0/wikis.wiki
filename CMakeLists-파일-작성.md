@@ -134,3 +134,170 @@ command(a b c)       # 3 unquoted arguments
 command(a;b;c)       # 1 unquoted argument expands to 3
 ```
 
+
+### 기본 명령어
+앞서 본 것처럼, set과 unset 명령어는 변수를 명시적으로 설정하거나 해제합니다. string, list, separate_arguments 명령어는 문자열과 목록을 기본적으로 조작하는 기능을 제공합니다.
+
+add_executable과 add_library 명령어는 실행 파일과 라이브러리를 정의하는 주요 명령어로, 이를 빌드하는 데 사용되는 소스 파일들을 지정합니다. Visual Studio 프로젝트의 경우, 소스 파일은 IDE에서 정상적으로 표시되지만, 프로젝트에서 사용하는 헤더 파일은 표시되지 않습니다. 헤더 파일을 표시하려면, 이를 실행 파일이나 라이브러리의 소스 파일 목록에 추가하면 됩니다. 이는 모든 생성기에서 수행할 수 있으며, 헤더 파일을 직접 사용하지 않는 생성기(예: Makefile 기반 생성기)는 단순히 이를 무시합니다.
+
+
+### 흐름 제어
+CMake 언어는 CMakeLists 파일을 조직화하고 유지 관리하기 쉽게 도와주는 세 가지 흐름 제어 구조를 제공합니다.
+
+* 조건문 (예: if)
+* 반복문 (예: foreach와 while)
+* 프로시저 정의 (예: macro와 function)
+
+
+#### 조건문
+먼저 if 명령어를 살펴보겠습니다. 많은 면에서, CMake의 if 명령어는 다른 언어의 if 명령어와 유사합니다. if 명령어는 표현식을 평가하고, 이를 사용하여 본문의 코드를 실행하거나 선택적으로 else 절의 코드를 실행합니다. 예를 들어:
+
+```cmake
+if(FOO)
+  # do something here
+else()
+  # do something else
+endif()
+```
+
+CMake는 또한 여러 조건을 순차적으로 테스트할 수 있도록 elseif를 지원합니다. 예를 들어:
+
+```cmake
+if(MSVC80)
+  # do something here
+elseif(MSVC90)
+  # do something else
+elseif(APPLE)
+  # do something else
+endif()
+```
+
+if 명령어는 테스트할 수 있는 다양한 조건을 문서화하고 있습니다.
+
+
+#### 반복문
+foreach와 while 명령어는 순차적으로 발생하는 반복 작업을 처리할 수 있게 해줍니다. break 명령어는 foreach나 while 반복문에서 일반적으로 종료되기 전에 루프를 종료합니다.
+
+foreach 명령어는 목록의 구성원들에 대해 CMake 명령어 그룹을 반복적으로 실행할 수 있게 해줍니다. 아래 예시는 VTK에서 적응한 예제입니다:
+
+```cmake
+foreach(tfile
+        TestAnisotropicDiffusion2D
+        TestButterworthLowPass
+        TestButterworthHighPass
+        TestCityBlockDistance
+        TestConvolve
+        )
+  add_test(${tfile}-image ${VTK_EXECUTABLE}
+    ${VTK_SOURCE_DIR}/Tests/rtImageTest.tcl
+    ${VTK_SOURCE_DIR}/Tests/${tfile}.tcl
+    -D ${VTK_DATA_ROOT}
+    -V Baseline/Imaging/${tfile}.png
+    -A ${VTK_SOURCE_DIR}/Wrapping/Tcl
+    )
+endforeach()
+```
+
+foreach 명령어의 첫 번째 인수는 루프의 각 반복에서 다른 값을 가지게 될 변수의 이름입니다. 나머지 인수들은 반복할 값들의 목록입니다. 이 예제에서 foreach 루프의 본문은 단 하나의 CMake 명령어인 add_test입니다. foreach의 본문에서, 루프 변수(tfile이라는 변수)가 참조될 때마다, 목록에서 현재 값으로 대체됩니다. 첫 번째 반복에서는 ${tfile}이 TestAnisotropicDiffusion2D로 대체됩니다. 다음 반복에서는 ${tfile}이 TestButterworthLowPass로 대체됩니다. foreach 루프는 모든 인수가 처리될 때까지 계속 반복됩니다.
+
+foreach 루프는 중첩할 수 있으며, 루프 변수는 다른 변수 확장 전에 대체된다는 점을 언급할 가치가 있습니다. 이는 foreach 루프 본문 내에서 루프 변수를 사용하여 변수 이름을 구성할 수 있다는 의미입니다. 아래 코드에서, 루프 변수 tfile이 확장된 후 _TEST_RESULT와 결합됩니다. 새로 생성된 변수 이름이 확장된 후, 그 값이 FAILED와 일치하는지 확인됩니다.
+
+```cmake
+if(${${tfile}_TEST_RESULT} MATCHES FAILED)
+  message("Test ${tfile} failed.")
+endif()
+```
+
+while 명령어는 테스트 조건을 기반으로 반복을 제공합니다. while 명령어에서 테스트 표현식의 형식은 앞서 설명한 if 명령어와 동일합니다. 아래 예제는 CTest에서 사용되는 예제입니다. CTest는 내부적으로 CTEST_ELAPSED_TIME 값을 업데이트한다는 점에 유의하십시오.
+
+```cmake
+#####################################################
+# run paraview and ctest test dashboards for 6 hours
+#
+while(${CTEST_ELAPSED_TIME} LESS 36000)
+  set(START_TIME ${CTEST_ELAPSED_TIME})
+  ctest_run_script("dash1_ParaView_vs71continuous.cmake")
+  ctest_run_script("dash1_cmake_vs71continuous.cmake")
+endwhile()
+```
+
+
+### 프로시저 정의
+macro와 function 명령어는 CMakeLists 파일 전반에 걸쳐 반복적인 작업을 지원합니다. 매크로 또는 함수가 정의되면, 해당 정의 이후에 처리되는 모든 CMakeLists 파일에서 이를 사용할 수 있습니다.
+
+CMake에서 함수는 C나 C++의 함수와 매우 유사합니다. 인수를 전달할 수 있으며, 전달된 인수는 함수 내에서 변수로 취급됩니다. 또한, ARGC, ARGV, ARGN, ARGV0, ARGV1 등과 같은 일부 표준 변수들이 정의됩니다. 함수 호출은 동적 범위를 가집니다. 함수 내에서는 새로운 변수 범위가 생성되며, 이는 add_subdirectory 명령어를 사용하여 하위 디렉토리로 들어갈 때와 유사합니다. 함수가 호출될 때 정의된 모든 변수들은 그대로 유지되지만, 함수 내에서 이루어진 변수 변경이나 새로 정의된 변수들은 함수 내에서만 유효합니다. 함수가 반환되면 해당 변수들은 사라집니다. 간단히 말하면, 함수를 호출할 때 새로운 변수 범위가 생성되고, 반환될 때 그 범위는 사라집니다.
+
+function 명령어는 새로운 함수를 정의합니다. 첫 번째 인수는 정의할 함수의 이름이며, 그 외의 추가 인수들은 함수의 형식 매개변수들입니다.
+
+```cmake
+function(DetermineTime _time)
+  # pass the result up to whatever invoked this
+  set(${_time} "1:23:45" PARENT_SCOPE)
+endfunction()
+
+# now use the function we just defined
+DetermineTime(current_time)
+
+if(DEFINED current_time)
+  message(STATUS "The time is now: ${current_time}")
+endif()
+```
+
+이 예제에서, _time은 반환 변수의 이름을 전달하는 데 사용됩니다. set 명령어는 _time의 값을 이용해 current_time을 설정합니다. 마지막으로, set 명령어는 PARENT_SCOPE 옵션을 사용하여 변수를 지역 범위가 아닌 호출자의 범위에서 설정합니다.
+
+매크로는 함수와 동일한 방식으로 정의하고 호출합니다. 주요 차이점은 매크로가 새로운 변수 범위를 생성하거나 종료하지 않으며, 매크로의 인수는 변수로 취급되지 않고 실행 전에 문자열로 대체된다는 점입니다. 이는 C나 C++에서 매크로와 함수의 차이점과 매우 유사합니다. 첫 번째 인수는 생성할 매크로의 이름이며, 그 외의 추가 인수들은 매크로의 형식 매개변수들입니다.
+
+```cmake
+# define a simple macro
+macro(assert TEST COMMENT)
+  if(NOT ${TEST})
+    message("Assertion failed: ${COMMENT}")
+  endif()
+endmacro()
+
+# use the macro
+find_library(FOO_LIB foo /usr/local/lib)
+assert(${FOO_LIB} "Unable to find library foo")
+```
+
+위의 간단한 예제는 assert라는 매크로를 생성합니다. 이 매크로는 두 개의 인수로 정의됩니다. 첫 번째 인수는 테스트할 값이고, 두 번째 인수는 테스트가 실패할 경우 출력할 메시지입니다. 매크로의 본문은 간단한 if 명령어로, 그 안에 message 명령어가 포함되어 있습니다. 매크로 본문은 endmacro 명령어를 만나면 종료됩니다. 매크로는 그 이름을 명령어처럼 사용하여 간단히 호출할 수 있습니다. 위의 예제에서는 FOO_LIB가 발견되지 않으면 에러 조건을 나타내는 메시지가 표시됩니다.
+
+macro 명령어는 또한 가변 인수 목록을 받는 매크로 정의를 지원합니다. 이는 선택적 인수나 여러 시그니처가 있는 매크로를 정의하고 싶을 때 유용합니다. 가변 인수는 형식 매개변수 대신 ARGC, ARGV0, ARGV1 등을 사용하여 참조할 수 있습니다. ARGV0는 매크로의 첫 번째 인수를 나타내고, ARGV1은 그 다음 인수를 나타냅니다. 아래 예제와 같이 형식 매개변수와 가변 인수를 혼합해서 사용할 수도 있습니다.
+
+```cmake
+# define a macro that takes at least two arguments
+# (the formal arguments) plus an optional third argument
+macro(assert TEST COMMENT)
+  if(NOT ${TEST})
+    message("Assertion failed: ${COMMENT}")
+
+    # if called with three arguments then also write the
+    # message to a file specified as the third argument
+    if(${ARGC} MATCHES 3)
+      file(APPEND ${ARGV2} "Assertion failed: ${COMMENT}")
+    endif()
+
+  endif()
+endmacro()
+
+# use the macro
+find_library(FOO_LIB foo /usr/local/lib)
+assert(${FOO_LIB} "Unable to find library foo")
+```
+
+이 예제에서 두 개의 필수 인수는 TEST와 COMMENT입니다. 이러한 필수 인수는 이 예제처럼 이름으로 참조할 수 있으며, ARGV0와 ARGV1을 참조하여도 됩니다. 인수들을 목록으로 처리하려면 ARGV와 ARGN 변수를 사용하세요. ARGV(즉, ARGV0, ARGV1 등과 달리)는 매크로에 전달된 모든 인수의 목록이고, ARGN은 형식 매개변수 이후의 모든 인수 목록입니다. 매크로 내에서는 foreach 명령어를 사용하여 ARGV나 ARGN을 반복 처리할 수 있습니다.
+
+return 명령어는 함수, 디렉토리, 또는 파일에서 반환하는 기능을 합니다. 매크로는 함수와 달리 인라인으로 확장되기 때문에 return을 처리할 수 없습니다.
+
+## 정규 표현식
+
+몇몇 CMake 명령어, 예를 들어 if와 string 명령어는 정규 표현식을 사용하거나 정규 표현식을 인수로 받을 수 있습니다. 가장 간단한 형태의 정규 표현식은 정확한 문자 일치를 검색하는 문자들의 연속입니다. 그러나 많은 경우에 찾고자 하는 정확한 문자열 시퀀스가 알려지지 않거나, 문자열의 시작 또는 끝에서만 일치를 원할 수 있습니다. 정규 표현식을 지정하는 방법에 여러 가지 규칙이 있기 때문에, CMake의 표준은 string 명령어 문서에서 설명되어 있습니다. 이 설명은 CMake가 정규 표현식을 파싱할 때 사용하는 Texas Instruments의 오픈 소스 정규 표현식 클래스를 기반으로 합니다.
+
+
+## 고급 명령어
+
+몇 가지 명령어는 매우 유용하지만, CMakeLists 파일 작성 시 일반적으로 사용되지 않습니다. 이 섹션에서는 이러한 명령어 중 일부와 그 사용 시기를 다룹니다.
+
+먼저, add_dependencies 명령어를 살펴보겠습니다. 이 명령어는 두 타겟 간의 의존성을 생성합니다. CMake는 타겟 간의 의존성을 자동으로 생성할 수 있을 때 이를 처리합니다. 예를 들어, CMake는 라이브러리 타겟에 의존하는 실행 파일 타겟에 대한 의존성을 자동으로 생성합니다. add_dependencies 명령어는 일반적으로 적어도 하나의 타겟이 사용자 정의 타겟인 경우, 타겟 간의 상호 의존성을 지정하는 데 사용됩니다 (자세한 내용은 "Add Custom Command" 섹션 참조).
+
+include_regular_expression 명령어는 의존성과 관련이 있습니다. 이 명령어는 소스 코드 의존성을 추적하는 데 사용되는 정규 표현식을 제어합니다. 기본적으로 CMake는 stdio.h와 같은 시스템 파일을 포함한 소스 파일의 모든 의존성을 추적합니다. include_regular_expression 명령어로 정규 표현식을 지정하면, 그 정규 표현식이 처리할 include 파일을 제한하는 데 사용됩니다. 예를 들어, 소프트웨어 프로젝트의 include 파일들이 모두 foo라는 접두사로 시작한다면 (예: fooMain.c, fooStruct.h 등), 정규 표현식 ^foo.*$를 지정하여 의존성 검사를 프로젝트의 파일로만 제한할 수 있습니다.
