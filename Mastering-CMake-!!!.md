@@ -8,7 +8,7 @@
 * [시작하기](https://github.com/neolord0/wikis/wiki/%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)
 * [CMakeLists 파일 작성하기](https://github.com/neolord0/wikis/wiki/CMakeLists-%ED%8C%8C%EC%9D%BC-%EC%9E%91%EC%84%B1)
 * [CMake 캐시](https://github.com/neolord0/wikis/wiki/CMake-%EC%BA%90%EC%8B%9C)
-* 핵심 개념
+* [핵심 개념](https://github.com/neolord0/wikis/wiki/%ED%95%B5%EC%8B%AC-%EA%B0%9C%EB%85%90)
 * 정책
 * 모듈
 * 파일 설치
