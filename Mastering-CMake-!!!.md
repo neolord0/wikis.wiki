@@ -13,7 +13,7 @@
 * [모듈](https://github.com/neolord0/wikis/wiki/%EB%AA%A8%EB%93%88)
 * [파일 설치](https://github.com/neolord0/wikis/wiki/%ED%8C%8C%EC%9D%BC-%EC%84%A4%EC%B9%98)
 * [시스템 검사](https://github.com/neolord0/wikis/wiki/%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B2%80%EC%82%AC)
-* 패키지 찾기
+* [패키지 찾기](https://github.com/neolord0/wikis/wiki/%ED%8C%A8%ED%82%A4%EC%A7%80-%EC%B0%BE%EA%B8%B0)
 * 사용자 정의 명령
 * 기존 시스템을 CMake로 변환하기
 * CMake로 크로스 컴파일하기
