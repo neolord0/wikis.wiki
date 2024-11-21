@@ -209,3 +209,9 @@ autoconf를 사용하여 파일을 구성하는 경우 CMake의 configure_file �
 #cmakedefine SIZEOF_INT @SIZEOF_INT@
 ```
 
+
+# Windows 기반 작업 공간 변환
+
+Visual Studio 솔루션을 CMake로 변환하려면 몇 단계가 필요합니다. 먼저 소스 코드 디렉터리 맨 위에 CMakeLists 파일을 만들어야 합니다. 항상 그렇듯이 이 파일은 cmake_minimum_required로 시작하고 CMake 프로젝트의 이름을 정의하는 project 명령이어야 합니다. 이는 결과 Visual Studio 솔루션의 이름이 됩니다. 그런 다음 모든 소스 파일을 CMake 변수에 추가합니다. 여러 디렉터리가 있는 대규모 프로젝트의 경우 이 장의 시작 부분에 있는 소스 디렉터리 구조 섹션에 설명된 대로 각 디렉터리에 CMakeLists 파일을 만듭니다. 그런 다음 add_library와 add_executable을 사용하여 라이브러리와 실행 파일을 추가합니다. 기본적으로 add_executable은 실행 파일이 콘솔 애플리케이션이라고 가정합니다. add_executable에 WIN32 인수를 추가하면 Windows 애플리케이션임을 나타냅니다(main 대신 WinMain 사용).
+
+Visual Studio에서 지원하고 CMake에서 활용할 수 있는 몇 가지 좋은 기능이 있습니다. 그 중 하나는 클래스 탐색 지원입니다. 일반적으로 CMake에서는 헤더 파일이 아닌 소스 파일만 대상에 추가됩니다. 대상에 헤더 파일을 추가하면 작업 공간에 표시되고 평소처럼 찾아볼 수 있습니다. Visual Studio는 파일 그룹 개념도 지원합니다. 기본적으로 CMake는 소스 파일과 헤더 파일에 대한 그룹을 만듭니다. source_group 명령을 사용하면 고유한 그룹을 만들고 파일을 할당할 수 있습니다. 작업 공간에 사용자 지정 빌드 단계가 있는 경우 add_custom_command 명령을 사용하여 CMakeLists 파일에 추가할 수 있습니다. Visual Studio의 사용자 지정 대상(유틸리티 대상)은 add_custom_target 명령으로 추가할 수 있습니다.
