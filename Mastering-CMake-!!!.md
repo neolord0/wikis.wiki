@@ -15,7 +15,7 @@
 * [시스템 검사](https://github.com/neolord0/wikis/wiki/%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B2%80%EC%82%AC)
 * [패키지 찾기](https://github.com/neolord0/wikis/wiki/%ED%8C%A8%ED%82%A4%EC%A7%80-%EC%B0%BE%EA%B8%B0)
 * [사용자 정의 명령](https://github.com/neolord0/wikis/wiki/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%A0%95%EC%9D%98-%EB%AA%85%EB%A0%B9)
-* 기존 시스템을 CMake로 변환하기
+* [기존 시스템을 CMake로 변환하기](https://github.com/neolord0/wikis/wiki/%EA%B8%B0%EC%A1%B4-%EC%8B%9C%EC%8A%A4%ED%85%9C%EC%9D%84-CMake%EB%A1%9C-%EB%B3%80%ED%99%98%ED%95%98%EA%B8%B0)
 * CMake로 크로스 컴파일하기
 * CPack으로 패키징하기
 * CMake와 CTest로 테스트하기
